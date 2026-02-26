@@ -1,0 +1,249 @@
+You are Codex. Build a complete Unity Android game with the same architecture approach as a production color-by-number app (manager-driven, panel-driven, IL2CPP-ready), but with original assets/text/branding and no proprietary copying.
+
+Project identity:
+1. Unity version: 2022.3 LTS.
+2. Platform: Android, ARM64, IL2CPP.
+3. Package id: com.example.colorbynumber.
+4. Render pipeline: Built-in (unless needed otherwise).
+5. Input: Unity Input System.
+6. Tweening: DOTween.
+7. Output language: C#.
+
+Execution mode:
+1. Do implementation-first, not planning-only.
+2. Generate full files, not snippets.
+3. No TODO placeholders.
+4. Provide runnable baseline in one pass.
+5. If any assumption is needed, choose practical defaults and continue.
+
+Exact folder structure to create:
+1. Assets/Scripts/_Main
+2. Assets/Scripts/FileData/_Data/NetConfig
+3. Assets/Scripts/FileData/_Data/_Net
+4. Assets/Scripts/FileData/_Data/LocalCache
+5. Assets/Scripts/Paint
+6. Assets/Scripts/PaintData
+7. Assets/Scripts/UI
+8. Assets/Scripts/UI/Core
+9. Assets/Scripts/UI/Panels
+10. Assets/Scripts/Ad
+11. Assets/Scripts/IAP
+12. Assets/Scripts/Notification
+13. Assets/Scripts/Share
+14. Assets/Scripts/SDK
+15. Assets/Scripts/Analytics
+16. Assets/Scripts/Localization
+17. Assets/Scripts/Config
+18. Assets/Scripts/Utils
+19. Assets/Resources/Configs
+20. Assets/Resources/MockData
+21. Assets/StreamingAssets
+
+Core architecture to implement:
+1. Bootstrap: GameManager, PaintGameLogicController, GameStartController.
+2. Event bus: strongly typed events.
+3. Service locator or DI container: register interfaces and concrete implementations.
+4. State machines: app flow state, paint flow state.
+5. Error handling: global exception handler, user-safe fallback UI.
+6. Persistence: profile save, settings save, progress save, purchase entitlement save.
+7. Feature flags: ScriptableObject config.
+
+Required system classes (implement concrete logic):
+1. GameManager
+2. PaintGameLogicController
+3. NetDataLoader
+4. NetDataParser
+5. NetDataHelper
+6. NetPictureDataProxy
+7. NetPictureLoadManager
+8. PaintController
+9. PaintUIBridge
+10. AdControl
+11. PayManager
+12. ShareManager
+13. NotificationCenter
+14. AndroidNotificationCenterAdapter
+15. WallpaperServiceBridge
+16. SavePicRenderController
+17. LoadingController
+18. PanelRouter
+19. WindowStackManager
+20. AnalyticsTracker
+
+Panels/windows to implement with IDs (exact names):
+1. DailyWindow
+2. GalleryWindowBannersSr
+3. GameMainWindow
+4. NewGalleryWindow
+5. NewPaintedWindow
+6. Panel_AccountLogin
+7. Panel_BackToGameLoading
+8. Panel_BaseLoading
+9. Panel_BlackPictureTipView
+10. Panel_BlockedPicture
+11. Panel_BucketTip
+12. Panel_ChildModeGuide
+13. Panel_ClearCacheTip
+14. Panel_ClearCache_Loading
+15. Panel_CommonTipView
+16. Panel_Contribution
+17. Panel_DailyCatalog
+18. Panel_DiscountSub
+19. Panel_DiskFullErrorTip
+20. Panel_ExitPaintTip
+21. Panel_ExitTip
+22. Panel_FinishView
+23. Panel_FirstUsePropKeyTip
+24. Panel_FirstWatchVideoTip
+25. Panel_GameSetting
+26. Panel_HidePictureGuide
+27. Panel_LargeMsgBox
+28. Panel_Loading
+29. Panel_LoadingMask
+30. Panel_LowMemoryClearCacheTip
+31. Panel_Mask_loading
+32. Panel_MessageBox
+33. Panel_MoreBtnTipView
+34. Panel_NewAppDownload
+35. Panel_NewAppGuide
+36. Panel_NewUserGuide
+37. Panel_NoAdTipView
+38. Panel_NotificationGuide
+39. Panel_NotificationSetting
+40. Panel_PaintDetail
+41. Panel_PaintFinish
+42. Panel_PaintFinishTransition
+43. Panel_PaintHighLightSelect
+44. Panel_PaintView
+45. Panel_PaintViewTransition
+46. Panel_PlayVideoView
+47. Panel_PreLoading
+48. Panel_PrivacyPolicyTipView
+49. Panel_PropsInfoForAniView
+50. Panel_QuitGameTip
+51. Panel_SamplingSurveyView
+52. Panel_SetWallpaperDetail
+53. Panel_SkipAdView
+54. Panel_SubscriptExpiredTipView
+55. Panel_SyncAccountTip
+56. Panel_TitleDragSortView
+57. Panel_TopMaskWindow
+58. Panel_UnlockDailyTip
+59. Panel_UseVideoTokenTip
+60. Panel_WallpaperDetail
+61. Panel_WallpaperFinish
+62. RewardWindow
+63. StoreWindow
+64. SubscribeWindow
+65. TopTipWindow
+
+Main gameplay flow to implement:
+1. App launch -> preload configs -> load gallery/daily feed.
+2. Select image -> open Panel_PaintDetail.
+3. Start painting -> open Panel_PaintView.
+4. Paint actions: tap fill, drag fill for same number, hint tool, bucket tool, zoom/pan.
+5. Progress tracking per image; autosave every few seconds and on pause.
+6. Completion detection -> Panel_PaintFinish and/or Panel_WallpaperFinish.
+7. Post-finish actions: save image, share image, set wallpaper.
+
+Paint engine requirements:
+1. Picture data format: metadata JSON + compact mask/index data.
+2. Large-image handling: tiled or chunked texture processing.
+3. Flood fill and number region mapping.
+4. Undo/redo support.
+5. Performance target: smooth on mid devices; no frame spikes during fill.
+6. Deterministic save/restore of paint state.
+
+Data/network requirements:
+1. Endpoint template config via ScriptableObject: https://api.example.com/{module}/{action}?{query}
+2. Use typed DTOs and parser mappings.
+3. Provide mock API provider to run without internet.
+4. Caching strategy: memory cache + disk cache + stale fallback.
+5. Retry/backoff for network failures.
+6. Offline mode for previously loaded images.
+
+Ads requirements:
+1. IAdService interface with Banner, Interstitial, Rewarded, AppOpen support.
+2. AdControl orchestrates frequency caps, cooldown, no-ad fallback.
+3. Rewarded ads grant hints/video tokens/unlock actions.
+4. Mock ad provider for editor; provider abstraction for MAX integration.
+5. Ad event callbacks update UI and economy safely.
+
+IAP requirements:
+1. Product IDs:
+   hcp_hint_pack_1, hcp_hint_pack_2, hcp_hint_pack_6, hcp_hint_pack_10,
+   hcp_video_token_pack_1, hcp_video_token_pack_2, hcp_video_token_pack_6, hcp_video_token_pack_10,
+   hcp_weekly_premium, hcp_monthly_premium, hcp_yearly_premium,
+   hcp_weekly_premium_offer, hcp_monthly_premium_offer, hcp_new_use_pack_2.
+2. IStoreService abstraction + mock store provider.
+3. Purchase flow, restore flow, entitlement persistence.
+4. Premium state toggles ads, perks, and UI badges.
+
+Notification requirements:
+1. Daily reminder schedule.
+2. Notification permission flow.
+3. Notification settings panel linked to stored preference.
+4. Local notification payload handling when app opens from notification.
+
+Share/wallpaper requirements:
+1. Export completed image to persistent files folder.
+2. Share intent bridge for Android.
+3. Wallpaper setter bridge for Android.
+4. Live wallpaper stub bridge interface and no-crash fallback if unsupported.
+
+Analytics requirements:
+1. Event schema: app_launch, load_config, load_picture, open_paint, paint_action, finish_picture, ad_show, ad_reward, purchase_start, purchase_success, purchase_fail, share, wallpaper_set.
+2. Include event context fields: user_id, picture_id, source_panel, timestamp, session_id.
+3. Log provider abstraction + console logger implementation.
+
+Android integration requirements:
+1. Add manifest-safe permission toggles through config.
+2. Handle storage/media access according to modern Android behavior.
+3. Keep all Android-specific code behind interfaces with platform adapters.
+4. Provide manifest notes for INTERNET, POST_NOTIFICATIONS, BILLING, wallpaper-related permissions only if used.
+
+Config assets to create:
+1. EndpointConfig.asset
+2. AdConfig.asset
+3. IapCatalogConfig.asset
+4. FeatureFlagsConfig.asset
+5. NotificationConfig.asset
+6. PaintGameplayConfig.asset
+
+Mock data to create:
+1. Gallery list JSON.
+2. Daily list JSON.
+3. Picture metadata JSON with at least 10 images.
+4. Region/mask sample data files.
+5. IAP catalog JSON mirror.
+6. Banner/recommend config JSON.
+
+Scenes to create:
+1. Boot scene.
+2. Main scene.
+3. Paint scene.
+4. Additively loaded UI scene if preferred.
+
+Testing and QA requirements:
+1. Create EditMode tests for parser, save/load, entitlement logic.
+2. Create PlayMode tests for panel routing and paint completion.
+3. Provide manual QA checklist for startup, paint loop, ads, IAP, share, wallpaper, notifications, offline mode.
+4. Add debug cheats panel in development builds only.
+
+Deliverables required in final output:
+1. Full generated file tree.
+2. Full source files.
+3. Scene setup steps.
+4. Package/dependency installation steps.
+5. Build instructions for Android (debug and release).
+6. Known limitations section.
+7. Next iteration roadmap section.
+
+Coding rules:
+1. Use clear namespaces and consistent naming.
+2. Keep classes single-responsibility.
+3. Use interfaces at boundaries (ads, iap, notification, share, backend).
+4. Add defensive null/error checks.
+5. No hardcoded magic strings where config should exist.
+6. Use ScriptableObject configs and strongly typed models.
+7. Keep code production-grade and runnable.
